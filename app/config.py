@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     leads_inbox_dir: str = "./leads/inbox"
     leads_processed_dir: str = "./leads/processed"
 
+    imap_host: str = "imap.gmail.com"
+    imap_user: str | None = None
+    imap_password: str | None = None
+    imap_mailbox: str = "mark-interconnex"
+
     outreach_score_threshold: int = 65
     priority_score_threshold: int = 80
 

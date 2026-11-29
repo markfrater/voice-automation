@@ -1,0 +1,1240 @@
+[
+  {
+    "updatedAt": "2026-11-15T23:44:47.433Z",
+    "createdAt": "2026-11-15T23:44:26.229Z",
+    "id": "MLjokHR9WKRzBUHj",
+    "name": "WF1 - Lead intake and scoring",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "cronExpression",
+                "expression": "0 7 * * *"
+              }
+            ]
+          }
+        },
+        "id": "c91a16bc-a156-4ce9-bced-80bd68469c74",
+        "name": "Daily 7am",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          -352,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://voice-api:8000/leads/import",
+          "options": {
+            "timeout": 60000
+          }
+        },
+        "id": "c8e1b328-0d2f-465b-85d1-15f93232e9c8",
+        "name": "Import CSV leads",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -112,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://voice-api:8000/leads/score-pending",
+          "sendQuery": true,
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "limit",
+                "value": "25"
+              }
+            ]
+          },
+          "options": {
+            "timeout": 900000
+          }
+        },
+        "id": "141c3de0-77e2-43c8-8412-7d2caa1ee298",
+        "name": "Crawl and score",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          128,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "url": "http://voice-api:8000/leads/qualified",
+          "options": {
+            "timeout": 60000
+          }
+        },
+        "id": "335290f4-8c4a-4de2-8dd8-78874c07b64a",
+        "name": "Qualified list",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          368,
+          0
+        ]
+      }
+    ],
+    "connections": {
+      "Daily 7am": {
+        "main": [
+          [
+            {
+              "node": "Import CSV leads",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Import CSV leads": {
+        "main": [
+          [
+            {
+              "node": "Crawl and score",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Crawl and score": {
+        "main": [
+          [
+            {
+              "node": "Qualified list",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": null,
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "f9efad6a-1f39-4f3d-9346-f5c13d5e7730",
+    "activeVersionId": null,
+    "versionCounter": 1,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-11-15T23:44:26.244Z",
+        "createdAt": "2026-11-15T23:44:26.244Z",
+        "role": "workflow:owner",
+        "workflowId": "MLjokHR9WKRzBUHj",
+        "projectId": "YGSJzxjHsGNF5Xhp",
+        "project": {
+          "updatedAt": "2026-11-15T22:02:27.568Z",
+          "createdAt": "2026-11-15T22:00:38.719Z",
+          "id": "YGSJzxjHsGNF5Xhp",
+          "name": "Mark Frater <mark.frater.nzl@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "0833789f-f542-41d3-9acb-cb86b8212a6f"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  },
+  {
+    "updatedAt": "2026-11-20T02:39:15.497Z",
+    "createdAt": "2026-11-18T23:27:05.368Z",
+    "id": "49ADyGkx5EVQtddv",
+    "name": "WF2 - Send outreach",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "cronExpression",
+                "expression": "30 9 * * 1-5"
+              }
+            ]
+          }
+        },
+        "id": "7475893d-e445-4880-ae06-a3f5b60dc59f",
+        "name": "Weekdays 9:30",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          -464,
+          -96
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://voice-api:8000/outreach/next-batch",
+          "options": {
+            "timeout": 60000
+          }
+        },
+        "id": "bc536b79-bb90-4074-9a9b-db484185450b",
+        "name": "Get batch",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -256,
+          -96
+        ]
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "items",
+          "options": {}
+        },
+        "id": "e26b1e79-7b74-4eef-9565-02ec157296a7",
+        "name": "Split batch",
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          -32,
+          -96
+        ]
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "id": "df2ccfdb-3574-4c20-ab73-b6f62c5750ef",
+        "name": "Loop Over Items",
+        "type": "n8n-nodes-base.splitInBatches",
+        "typeVersion": 3,
+        "position": [
+          192,
+          -96
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "mailer-is-outlook",
+                "leftValue": "={{ $json.mailer }}",
+                "rightValue": "outlook",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "e77ea1c7-8b22-4be9-813c-e8a21484987a",
+        "name": "Which sender",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          432,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "toRecipients": "={{ $json.to }}",
+          "subject": "={{ $json.subject }}",
+          "bodyContent": "={{ $json.body }}",
+          "additionalFields": {
+            "bodyContentType": "Text"
+          }
+        },
+        "id": "a28c5076-34e6-43f1-bf06-a3838711ceb6",
+        "name": "Send via Outlook",
+        "type": "n8n-nodes-base.microsoftOutlook",
+        "typeVersion": 2,
+        "position": [
+          672,
+          -96
+        ],
+        "webhookId": "b0f758c3-76fd-4eca-959e-c1f31a8764bc",
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "fromEmail": "={{ $json.from_name }} <{{ $json.from_address }}>",
+          "toEmail": "={{ $json.to }}",
+          "subject": "={{ $json.subject }}",
+          "emailFormat": "text",
+          "text": "={{ $json.body }}",
+          "options": {}
+        },
+        "id": "f9ee9a81-3f84-4727-9b16-3343ed4b91a6",
+        "name": "Send via SMTP",
+        "type": "n8n-nodes-base.emailSend",
+        "typeVersion": 2.1,
+        "position": [
+          672,
+          112
+        ],
+        "webhookId": "0fd02aee-776e-4ce9-964f-789f5e9c49e0",
+        "credentials": {
+          "smtp": {
+            "id": "pLsrze8k7FKXYr4T",
+            "name": "SMTP account"
+          }
+        },
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "amount": "={{ Math.floor(Math.random() * 120) + 60 }}"
+        },
+        "id": "db41ceff-c1fd-49a3-90d0-ca74e81b78f7",
+        "name": "Pause",
+        "type": "n8n-nodes-base.wait",
+        "typeVersion": 1.1,
+        "position": [
+          1152,
+          -96
+        ],
+        "webhookId": "e355f4cb-a0a8-44ac-9c6b-38916e021a0c"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "=http://voice-api:8000/outreach/{{ $('Loop Over Items').item.json.outreach_id }}/sent",
+          "options": {
+            "timeout": 30000
+          }
+        },
+        "id": "e018beb4-f127-4ab7-b0c8-106e8228825d",
+        "name": "Mark as sent",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          912,
+          -96
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "=http://voice-api:8000/outreach/{{ $('Loop Over Items').item.json.outreach_id }}/failed",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={ \"error\": {{ JSON.stringify(String($json.error?.message || $json.error || 'send failed')) }} }",
+          "options": {
+            "timeout": 30000
+          }
+        },
+        "id": "20a3bab7-c2da-4d1d-afae-80f4b51bf5ee",
+        "name": "Mark as failed",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          912,
+          112
+        ]
+      }
+    ],
+    "connections": {
+      "Weekdays 9:30": {
+        "main": [
+          [
+            {
+              "node": "Get batch",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Get batch": {
+        "main": [
+          [
+            {
+              "node": "Split batch",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Split batch": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Items",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Loop Over Items": {
+        "main": [
+          [],
+          [
+            {
+              "node": "Which sender",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Which sender": {
+        "main": [
+          [
+            {
+              "node": "Send via Outlook",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Send via SMTP",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Send via Outlook": {
+        "main": [
+          [
+            {
+              "node": "Mark as sent",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Mark as failed",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Send via SMTP": {
+        "main": [
+          [
+            {
+              "node": "Mark as sent",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Mark as failed",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Pause": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Items",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Mark as sent": {
+        "main": [
+          [
+            {
+              "node": "Pause",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Mark as failed": {
+        "main": [
+          [
+            {
+              "node": "Loop Over Items",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": null,
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "47f3cd2a-aecb-4949-a56d-a95ede0ffa7c",
+    "activeVersionId": null,
+    "versionCounter": 4,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-11-18T23:27:05.381Z",
+        "createdAt": "2026-11-18T23:27:05.381Z",
+        "role": "workflow:owner",
+        "workflowId": "49ADyGkx5EVQtddv",
+        "projectId": "YGSJzxjHsGNF5Xhp",
+        "project": {
+          "updatedAt": "2026-11-15T22:02:27.568Z",
+          "createdAt": "2026-11-15T22:00:38.719Z",
+          "id": "YGSJzxjHsGNF5Xhp",
+          "name": "Mark Frater <mark.frater.nzl@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "0833789f-f542-41d3-9acb-cb86b8212a6f"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  },
+  {
+    "updatedAt": "2026-11-23T05:20:15.000Z",
+    "createdAt": "2026-11-23T04:36:06.460Z",
+    "id": "lGWaDERltLsFhr0g",
+    "name": "WF3 - Inbound replies",
+    "description": null,
+    "active": false,
+    "isArchived": true,
+    "nodes": [
+      {
+        "parameters": {
+          "mailbox": "mark.interconnex",
+          "format": "resolved",
+          "options": {
+            "forceReconnect": 30
+          }
+        },
+        "id": "85312c6a-e2dd-4db9-97af-a5c668788765",
+        "name": "New outreach mail",
+        "type": "n8n-nodes-base.emailReadImap",
+        "typeVersion": 2,
+        "position": [
+          -688,
+          -32
+        ],
+        "credentials": {
+          "imap": {
+            "id": "k0jRBwsyY8H9dIvw",
+            "name": "IMAP account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://voice-api:8000/inbound/process",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json) }}",
+          "options": {
+            "timeout": 30000
+          }
+        },
+        "id": "bc786013-ac99-443c-859f-6739e9faf255",
+        "name": "Classify and record",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -448,
+          -32
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "notify-true",
+                "leftValue": "={{ $json.notify }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "3fe5cc5a-a67f-4dd8-88ba-a1bfd5ccb47b",
+        "name": "Needs attention?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          -208,
+          -32
+        ]
+      },
+      {
+        "parameters": {
+          "fromEmail": "Outreach alerts <crimsonnetnz@gmail.com>",
+          "toEmail": "mark@ix.net.nz",
+          "subject": "={{ 'Outreach reply: ' + ($json.contact.name || $json.sender) + ' (' + ($json.contact.company || 'unknown company') + ') - ' + $json.intent }}",
+          "emailFormat": "text",
+          "text": "={{ 'Intent: ' + $json.intent + '\\nFrom: ' + $json.sender + ' (matched by ' + $json.matched_by + ')\\nContact: ' + $json.contact.name + ', ' + $json.contact.title + ', ' + $json.contact.company + '\\nSubject: ' + $json.subject + '\\n\\n' + $json.reply_text + '\\n\\nLook up: http://meshpi4.local:8100/monitor?email=' + encodeURIComponent($json.contact.email) }}",
+          "options": {}
+        },
+        "id": "96f94ee4-0244-40d6-a064-7ef27bc01d3c",
+        "name": "Alert me",
+        "type": "n8n-nodes-base.emailSend",
+        "typeVersion": 2.1,
+        "position": [
+          32,
+          -160
+        ],
+        "webhookId": "4e2f0c4d-51c7-4654-9046-aafc79977daf",
+        "credentials": {
+          "smtp": {
+            "id": "pLsrze8k7FKXYr4T",
+            "name": "SMTP account"
+          }
+        },
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.hubapi.com/crm/v3/objects/contacts/search",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "hubspotAppToken",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($('Classify and record').item.json.hubspot.search) }}",
+          "options": {
+            "timeout": 30000
+          }
+        },
+        "id": "a3f01e2f-c5eb-4161-a828-13e48777cabd",
+        "name": "Find in HubSpot",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          32,
+          80
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "exists-gt0",
+                "leftValue": "={{ $json.total }}",
+                "rightValue": 0,
+                "operator": {
+                  "type": "number",
+                  "operation": "gt"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "2fa998b5-fa38-44b5-8acc-aac5542395c5",
+        "name": "Contact exists?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          272,
+          80
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.hubapi.com/crm/v3/objects/contacts",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "hubspotAppToken",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($('Classify and record').item.json.hubspot.create) }}",
+          "options": {
+            "timeout": 30000
+          }
+        },
+        "id": "9f13b2d8-b836-4ae7-a6d7-15e69c8f3856",
+        "name": "Create HubSpot contact",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          512,
+          176
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.hubapi.com/crm/v3/objects/notes",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "hubspotAppToken",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ properties: $('Classify and record').item.json.hubspot.note_properties, associations: [{ to: { id: String($('Find in HubSpot').item.json.results?.[0]?.id || $json.id) }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 202 }] }] }) }}",
+          "options": {
+            "timeout": 30000
+          }
+        },
+        "id": "0eba7aac-459f-4ef1-9c5e-c615afe4b71b",
+        "name": "Add HubSpot note",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          752,
+          80
+        ]
+      }
+    ],
+    "connections": {
+      "New outreach mail": {
+        "main": [
+          [
+            {
+              "node": "Classify and record",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Classify and record": {
+        "main": [
+          [
+            {
+              "node": "Needs attention?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Needs attention?": {
+        "main": [
+          [
+            {
+              "node": "Alert me",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Find in HubSpot",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Find in HubSpot": {
+        "main": [
+          [
+            {
+              "node": "Contact exists?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Contact exists?": {
+        "main": [
+          [
+            {
+              "node": "Add HubSpot note",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Create HubSpot contact",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create HubSpot contact": {
+        "main": [
+          [
+            {
+              "node": "Add HubSpot note",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": null,
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "b20af015-1adf-478f-967a-cee542e50049",
+    "activeVersionId": null,
+    "versionCounter": 5,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-11-23T04:36:06.469Z",
+        "createdAt": "2026-11-23T04:36:06.469Z",
+        "role": "workflow:owner",
+        "workflowId": "lGWaDERltLsFhr0g",
+        "projectId": "YGSJzxjHsGNF5Xhp",
+        "project": {
+          "updatedAt": "2026-11-15T22:02:27.568Z",
+          "createdAt": "2026-11-15T22:00:38.719Z",
+          "id": "YGSJzxjHsGNF5Xhp",
+          "name": "Mark Frater <mark.frater.nzl@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "0833789f-f542-41d3-9acb-cb86b8212a6f"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  },
+  {
+    "updatedAt": "2026-11-23T05:17:03.776Z",
+    "createdAt": "2026-11-23T05:15:24.061Z",
+    "id": "GaTvpldTNJRsk2Jk",
+    "name": "WF3 - Inbound replies",
+    "description": null,
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "rule": {
+            "interval": [
+              {
+                "field": "minutes"
+              }
+            ]
+          }
+        },
+        "id": "bd763c9f-e71c-40c1-aa44-151964924aea",
+        "name": "Every 5 minutes",
+        "type": "n8n-nodes-base.scheduleTrigger",
+        "typeVersion": 1.2,
+        "position": [
+          -688,
+          -32
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "http://voice-api:8000/inbound/poll",
+          "options": {
+            "timeout": 120000
+          }
+        },
+        "id": "c4f844f5-2aca-4c28-939c-b97e5cb84f24",
+        "name": "Poll mailbox",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -480,
+          -32
+        ]
+      },
+      {
+        "parameters": {
+          "fieldToSplitOut": "results",
+          "options": {}
+        },
+        "id": "437c1b3b-1bb4-436d-bbe7-edb736f95e0f",
+        "name": "Classify and record",
+        "type": "n8n-nodes-base.splitOut",
+        "typeVersion": 1,
+        "position": [
+          -256,
+          -32
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "notify-true",
+                "leftValue": "={{ $json.notify }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "8a72ef58-735e-4a09-b72d-b8b0c8a82a42",
+        "name": "Needs attention?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          -16,
+          -32
+        ]
+      },
+      {
+        "parameters": {
+          "fromEmail": "Outreach alerts <crimsonnetnz@gmail.com>",
+          "toEmail": "mark@ix.net.nz",
+          "subject": "={{ 'Outreach reply: ' + ($json.contact.name || $json.sender) + ' (' + ($json.contact.company || 'unknown company') + ') - ' + $json.intent }}",
+          "emailFormat": "text",
+          "text": "={{ 'Intent: ' + $json.intent + '\\nFrom: ' + $json.sender + ' (matched by ' + $json.matched_by + ')\\nContact: ' + $json.contact.name + ', ' + $json.contact.title + ', ' + $json.contact.company + '\\nSubject: ' + $json.subject + '\\n\\n' + $json.reply_text + '\\n\\nLook up: http://meshpi4.local:8100/monitor?email=' + encodeURIComponent($json.contact.email) }}",
+          "options": {}
+        },
+        "id": "6557dd08-5414-487e-9bc1-55b7556d0fc7",
+        "name": "Alert me",
+        "type": "n8n-nodes-base.emailSend",
+        "typeVersion": 2.1,
+        "position": [
+          224,
+          -160
+        ],
+        "webhookId": "35fa1e19-f760-4945-abfc-06a34a41ec23",
+        "credentials": {
+          "smtp": {
+            "id": "pLsrze8k7FKXYr4T",
+            "name": "SMTP account"
+          }
+        },
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.hubapi.com/crm/v3/objects/contacts/search",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "hubspotAppToken",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($('Classify and record').item.json.hubspot.search) }}",
+          "options": {
+            "timeout": 30000
+          }
+        },
+        "id": "33083d50-fd7f-47b8-8636-6f51095d5f24",
+        "name": "Find in HubSpot",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          224,
+          80
+        ],
+        "credentials": {
+          "hubspotAppToken": {
+            "id": "YOzqYpZdVFjcDYk7",
+            "name": "HubSpot Service Key account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "loose",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "exists-gt0",
+                "leftValue": "={{ $json.total }}",
+                "rightValue": 0,
+                "operator": {
+                  "type": "number",
+                  "operation": "gt"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "713497b0-98a0-4ecf-95fc-5e528509ca81",
+        "name": "Contact exists?",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          464,
+          80
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.hubapi.com/crm/v3/objects/contacts",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "hubspotAppToken",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($('Classify and record').item.json.hubspot.create) }}",
+          "options": {
+            "timeout": 30000
+          }
+        },
+        "id": "ae61bb1c-9f68-40db-bc13-4a4d35e1ed06",
+        "name": "Create HubSpot contact",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          704,
+          176
+        ],
+        "credentials": {
+          "hubspotAppToken": {
+            "id": "YOzqYpZdVFjcDYk7",
+            "name": "HubSpot Service Key account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.hubapi.com/crm/v3/objects/notes",
+          "authentication": "predefinedCredentialType",
+          "nodeCredentialType": "hubspotAppToken",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ properties: $('Classify and record').item.json.hubspot.note_properties, associations: [{ to: { id: String($('Find in HubSpot').item.json.results?.[0]?.id || $json.id) }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 202 }] }] }) }}",
+          "options": {
+            "timeout": 30000
+          }
+        },
+        "id": "64e9d5c0-aae2-4dbd-917e-8fee6cdff642",
+        "name": "Add HubSpot note",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          944,
+          80
+        ],
+        "credentials": {
+          "hubspotAppToken": {
+            "id": "YOzqYpZdVFjcDYk7",
+            "name": "HubSpot Service Key account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Every 5 minutes": {
+        "main": [
+          [
+            {
+              "node": "Poll mailbox",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Poll mailbox": {
+        "main": [
+          [
+            {
+              "node": "Classify and record",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Classify and record": {
+        "main": [
+          [
+            {
+              "node": "Needs attention?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Needs attention?": {
+        "main": [
+          [
+            {
+              "node": "Alert me",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Find in HubSpot",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Find in HubSpot": {
+        "main": [
+          [
+            {
+              "node": "Contact exists?",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Contact exists?": {
+        "main": [
+          [
+            {
+              "node": "Add HubSpot note",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Create HubSpot contact",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create HubSpot contact": {
+        "main": [
+          [
+            {
+              "node": "Add HubSpot note",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate"
+    },
+    "staticData": null,
+    "meta": null,
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "9d3c5898-8edb-409a-bf82-5f70c9db86da",
+    "activeVersionId": null,
+    "versionCounter": 4,
+    "triggerCount": 0,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [
+      {
+        "updatedAt": "2026-11-23T05:15:24.070Z",
+        "createdAt": "2026-11-23T05:15:24.070Z",
+        "role": "workflow:owner",
+        "workflowId": "GaTvpldTNJRsk2Jk",
+        "projectId": "YGSJzxjHsGNF5Xhp",
+        "project": {
+          "updatedAt": "2026-11-15T22:02:27.568Z",
+          "createdAt": "2026-11-15T22:00:38.719Z",
+          "id": "YGSJzxjHsGNF5Xhp",
+          "name": "Mark Frater <mark.frater.nzl@gmail.com>",
+          "type": "personal",
+          "icon": null,
+          "description": null,
+          "customTelemetryTags": [],
+          "creatorId": "0833789f-f542-41d3-9acb-cb86b8212a6f"
+        }
+      }
+    ],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  }
+]
